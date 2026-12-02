@@ -311,6 +311,9 @@ export type IntroConfig = {
     offsetY?: number;
     maxWordsPerLine?: number;
     maxLinesPerChunk?: number;
+    singleLine?: boolean;   // default true
+    wordsPerLine?: number;  // default 3
+    fontSizeU?: number;     // base font size in reference units, default 54
   };
   palette: { enabled: boolean };
   effects: {

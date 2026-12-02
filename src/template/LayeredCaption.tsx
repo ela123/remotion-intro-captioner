@@ -17,6 +17,7 @@ import { Background } from "../video/Background";
 import type { AnnotatedCue, CaptionProps, CaptionsDoc, ChunkData, WordData, WordRole } from "../types";
 import { CaptionBlock } from "./CaptionBlock";
 import { ErrorScreen } from "./ErrorScreen";
+import { toSingleLineDoc } from "./single-line";
 import { referenceUnit } from "./units";
 import { WarningsBadge } from "./WarningsBadge";
 import { computeChunkLayout, type ChunkLayout } from "./word-layout";
@@ -146,20 +147,26 @@ const Captions: React.FC<CaptionProps> = ({
 
   // Convert cues or parse captionsDoc once with useMemo
   const doc: CaptionsDoc = useMemo(() => {
+    let rawDoc: CaptionsDoc | null = null;
     if (typeof captionsDoc === "string") {
       try {
         const parsed = JSON.parse(captionsDoc);
         if (parsed && Array.isArray(parsed.chunks) && parsed.chunks.length > 0) {
-          return parsed;
+          rawDoc = parsed;
         }
       } catch {
         // Fallback to cuesToDoc
       }
     }
-    if (captionsDoc && captionsDoc.chunks && captionsDoc.chunks.length > 0) {
-      return captionsDoc;
+    if (!rawDoc && captionsDoc && captionsDoc.chunks && captionsDoc.chunks.length > 0) {
+      rawDoc = captionsDoc;
     }
-    return cuesToDoc(cues, maxWordsPerLine, maxLinesPerChunk);
+    if (!rawDoc) {
+      rawDoc = cuesToDoc(cues, maxWordsPerLine, maxLinesPerChunk);
+    }
+    return (config.layout.singleLine ?? true)
+      ? toSingleLineDoc(rawDoc, config.layout.wordsPerLine ?? 3)
+      : rawDoc;
   }, [captionsDoc, cues, maxWordsPerLine, maxLinesPerChunk]);
 
   // Compute Look Plan using the Director (pure & memoized)
@@ -181,7 +188,7 @@ const Captions: React.FC<CaptionProps> = ({
         offsetY,
         unit,
         fps,
-        baseFontSizeU: lookTokens.baseFontSizeU,
+        baseFontSizeU: config.layout.fontSizeU ?? lookTokens.baseFontSizeU,
       });
     });
   }, [fonts.ready, doc, lookPlan, frameSize, safeMargin, offsetY, unit, fps]);

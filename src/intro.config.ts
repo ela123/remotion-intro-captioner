@@ -29,6 +29,9 @@ export const config: IntroConfig = {
     offsetY: 0,
     maxWordsPerLine: 4,
     maxLinesPerChunk: 2,
+    singleLine: true,
+    wordsPerLine: 3,
+    fontSizeU: 80,
   },
 
   palette: { enabled: false },
